@@ -1,0 +1,40 @@
+name: NEXUS Optimizer Windows Installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/windows-desktop-installer
+
+permissions:
+  contents: read
+
+jobs:
+  build-installer:
+    name: Build and validate Windows installer
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: "windows-gaming-optimization-suite (1)"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run safety tests
+        run: npm test
+      - name: Type-check
+        run: npm run typecheck
+      - name: Build Windows installer
+        run: npm run desktop:build
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXUS-Optimizer-Windows-Installer
+          path: windows-gaming-optimization-suite (1)/dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
