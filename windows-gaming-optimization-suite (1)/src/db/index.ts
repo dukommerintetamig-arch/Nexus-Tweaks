@@ -1,13 +1,17 @@
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { mkdirSync } from "node:fs";
 
 // NEXUS runs its own embedded PostgreSQL-compatible database. No external
 // PostgreSQL service, account, or DATABASE_URL is required.
 const dataDir =
   process.env.NEXUS_DATA_DIR ??
   join(process.env.LOCALAPPDATA || homedir(), "NexusOptimizer", "database");
+
+// PGlite creates its final data directory itself, so make sure its parent exists.
+mkdirSync(dirname(dataDir), { recursive: true });
 
 type NexusGlobal = typeof globalThis & {
   __nexusPgliteClient?: PGlite;
