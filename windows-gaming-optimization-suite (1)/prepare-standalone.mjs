@@ -1,4 +1,4 @@
-import { cp, mkdir, access } from "node:fs/promises";
+import { cp, mkdir, access, rm } from "node:fs/promises";
 import path from "node:path";
 
 const root = process.cwd();
@@ -26,6 +26,9 @@ const pgliteTarget = path.join(
   "pglite-7966c14983af6418",
 );
 await mkdir(path.dirname(pgliteTarget), { recursive: true });
+// Next may emit a placeholder file at this traced path. Replace it with the
+// actual package directory expected by electron-builder.
+await rm(pgliteTarget, { recursive: true, force: true });
 await cp(pgliteSource, pgliteTarget, { recursive: true, force: true });
 
 console.log("Prepared standalone Next.js server and embedded database runtime for Windows desktop packaging.");
