@@ -31,4 +31,9 @@ await mkdir(path.dirname(pgliteTarget), { recursive: true });
 await rm(pgliteTarget, { recursive: true, force: true });
 await cp(pgliteSource, pgliteTarget, { recursive: true, force: true });
 
-console.log("Prepared standalone Next.js server and embedded database runtime for Windows desktop packaging.");
+// Fail the build rather than producing an installer that cannot launch.
+for (const runtimePackage of ["next", "react", "react-dom", "@electric-sql/pglite"]) {
+  await access(path.join(standalone, "node_modules", runtimePackage, "package.json"));
+}
+
+console.log("Validated standalone Next.js, React, and embedded database runtimes for Windows desktop packaging.");
