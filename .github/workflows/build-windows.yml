@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - fix/windows-ci-validation
+      - fix/embedded-local-database
 
 permissions:
   contents: read
@@ -37,6 +38,4 @@ jobs:
         run: npm run typecheck
 
       - name: Build web console
-        env:
-          DATABASE_URL: postgresql://nexus:nexus@127.0.0.1:5432/nexus
         run: npm run build
