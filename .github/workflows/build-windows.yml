@@ -1,52 +1,41 @@
-
-name: Build NEXUS Optimizer for Windows
+name: NEXUS Optimizer - Windows project validation
 
 on:
   workflow_dispatch:
   push:
     branches:
       - main
+      - fix/windows-ci-validation
+      - fix/embedded-local-database
 
 permissions:
   contents: read
 
 jobs:
-  build-windows:
-    name: Windows 11 Build
+  validate:
+    name: Validate NEXUS source on Windows
     runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: "windows-gaming-optimization-suite (1)"
 
     steps:
-      - name: Download source code
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Install Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
-      - name: Check Tauri configuration
-        shell: pwsh
-        run: |
-          if (!(Test-Path "src-tauri/tauri.conf.json")) {
-            throw "Tauri is not configured yet. Ask Claude to convert NEXUS into a Tauri 2 desktop application first."
-          }
+      - name: Run safety tests
+        run: npm test
 
-      - name: Build Windows installer
-        run: npm run tauri build
+      - name: Type-check
+        run: npm run typecheck
 
-      - name: Upload Windows installer
-        uses: actions/upload-artifact@v4
-        with:
-          name: NEXUS-Optimizer-Windows
-          path: |
-            src-tauri/target/release/bundle/nsis/*.exe
-            src-tauri/target/release/bundle/msi/*.msi
-          if-no-files-found: error
-          retention-days: 14
+      - name: Build web console
+        run: npm run build
