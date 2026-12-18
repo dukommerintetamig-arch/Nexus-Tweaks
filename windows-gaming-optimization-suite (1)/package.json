@@ -5,7 +5,7 @@
   "main": "electron-main.cjs",
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node prepare-standalone.mjs",
+    "build": "next build && npm install --omit=dev --no-audit --no-fund --prefix .next/standalone && node prepare-standalone.mjs",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
