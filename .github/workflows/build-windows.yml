@@ -1,0 +1,52 @@
+
+name: Build NEXUS Optimizer for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Windows 11 Build
+    runs-on: windows-latest
+
+    steps:
+      - name: Download source code
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check Tauri configuration
+        shell: pwsh
+        run: |
+          if (!(Test-Path "src-tauri/tauri.conf.json")) {
+            throw "Tauri is not configured yet. Ask Claude to convert NEXUS into a Tauri 2 desktop application first."
+          }
+
+      - name: Build Windows installer
+        run: npm run tauri build
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXUS-Optimizer-Windows
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
+          retention-days: 14
