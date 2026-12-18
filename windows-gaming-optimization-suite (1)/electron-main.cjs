@@ -1,6 +1,7 @@
 const { app, BrowserWindow, dialog } = require("electron");
 const net = require("node:net");
 const path = require("node:path");
+const Module = require("node:module");
 
 async function reservePort() {
   return new Promise((resolve, reject) => {
@@ -30,6 +31,11 @@ async function createWindow() {
     NEXUS_DATA_DIR: path.join(app.getPath("userData"), "database"),
   });
   process.chdir(appDir);
+  // Resolve server-side packages from the standalone application directory.
+  process.env.NODE_PATH = [path.join(appDir, "node_modules"), process.env.NODE_PATH]
+    .filter(Boolean)
+    .join(path.delimiter);
+  Module._initPaths();
   require(path.join(appDir, "server.js"));
   const url = `http://127.0.0.1:${port}`;
   await waitForServer(url);
