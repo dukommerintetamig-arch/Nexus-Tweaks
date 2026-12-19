@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, useConfirm, useToast } from "@/components/providers";
 import { Card, ImportReport, PageHeader, RiskBadge, downloadScript } from "@/components/ui";
 
+declare global { interface Window { nexus?: { runTweaks: (action: "Apply" | "Undo" | "Verify") => Promise<{ action: string; count: number; adminRequired: boolean; exitCode: number; stdout: string; stderr: string }> } } }
+
 type Item = {
   id: string; cat: string; name: string; desc: string; benefit: string; risk: string; admin: boolean; recommended: boolean; experimental: boolean;
   reboot: boolean; evidence: string; details: string[]; status: string; verified: boolean; note: string | null; appliedAt: string | null; hasBackup: boolean; original: unknown;
@@ -75,8 +77,16 @@ export default function Optimizations() {
   async function script(action: "Apply" | "Undo" | "Verify") {
     const adminNeeded = items.filter((i) => (action === "Apply" ? i.status === "pending-apply" : action === "Undo" ? i.status === "pending-undo" : ["applied", "failed", "pending-apply"].includes(i.status)) && i.admin).length;
     try {
-      const r = await downloadScript({ kind: "tweaks", action });
-      toast("success", `${r.filename} downloaded (${r.count} item${r.count === 1 ? "" : "s"}). Run it in PowerShell${adminNeeded ? " as Administrator (required for " + adminNeeded + " of them)" : ""}. Right-click → Run with PowerShell, or: powershell -ExecutionPolicy Bypass -File .\\${r.filename}`);
+      if (window.nexus?.runTweaks) {
+        const result = await window.nexus.runTweaks(action);
+        await load();
+        const failures = (result.stdout.match(/\\[FAIL\\]/g) || []).length;
+        const summary = `${result.action}: ${result.count} item(s), ${result.count - failures} without reported failures${result.adminRequired ? " (Administrator approved)" : ""}.`;
+        toast(result.exitCode === 0 && failures === 0 ? "success" : "error", `${summary} ${result.stdout.slice(-900)} ${result.stderr.slice(-400)}`);
+      } else {
+        const r = await downloadScript({ kind: "tweaks", action });
+        toast("success", `${r.filename} downloaded (${r.count} item${r.count === 1 ? "" : "s"}). Run it in PowerShell${adminNeeded ? " as Administrator (required for " + adminNeeded + " of them)" : ""}. Right-click → Run with PowerShell, or: powershell -ExecutionPolicy Bypass -File .\\${r.filename}`);
+      }
     } catch (e) { toast("error", (e as Error).message); }
   }
 
