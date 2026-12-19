@@ -57,7 +57,7 @@ export default function Optimizations() {
       if (risky.length) {
         const ok = await confirm({
           title: "Review before queueing", confirm: "Queue them",
-          body: <div><p>These entries need extra care:</p><ul className="mt-2 list-disc space-y-1 pl-5">{risky.slice(0, 8).map((i) => <li key={i.id}><b>{i.name}</b> - {i.risk} risk{i.experimental ? ", experimental" : ""}{i.reboot ? ", needs reboot" : ""}</li>)}</ul>{risky.length > 8 && <p className="mt-1">…and {risky.length - 8} more.</p>}<p className="mt-3">Nothing changes on your PC until you run the generated script. Every change is backed up and can be undone.</p></div>,
+          body: <div><p>These entries need extra care:</p><ul className="mt-2 list-disc space-y-1 pl-5">{risky.slice(0, 8).map((i) => <li key={i.id}><b>{i.name}</b> - {i.risk} risk{i.experimental ? ", experimental" : ""}{i.reboot ? ", needs reboot" : ""}</li>)}</ul>{risky.length > 8 && <p className="mt-1">…and {risky.length - 8} more.</p>}<p className="mt-3">Nothing changes until you press Apply. NEXUS runs the approved changes on this PC, backs up original values, verifies them, and supports Undo.</p></div>,
         });
         if (!ok) return;
       }
@@ -97,7 +97,7 @@ export default function Optimizations() {
 
   return (
     <div>
-      <PageHeader title="Optimizations" sub={`${items.length} documented optimizations. Nothing here edits your PC directly: queue changes, generate one script, run it. Each change records the original value, is verified by read-back, and shows 'Applied' only after your PC confirms it.`}>
+      <PageHeader title="Optimizations" sub={`${items.length} documented optimizations. Queue a change, then Apply runs it directly on this PC. NEXUS backs up original values, verifies each change, and only marks it applied after Windows confirms it.`}>
         <ImportReport onDone={load} label="Import report" />
       </PageHeader>
 
@@ -107,9 +107,9 @@ export default function Optimizations() {
             <div className="text-[12px]"><b>{verifiedN}</b> <span className="muted">verified</span> · <b>{toApply}</b> <span className="muted">to apply</span> · <b>{toUndo}</b> <span className="muted">to undo</span></div>
             <div className="progress min-w-[80px] flex-1"><i style={{ width: `${(verifiedN / Math.max(1, items.length)) * 100}%` }} /></div>
           </div>
-          <button className="btn btn-primary" disabled={!toApply} onClick={() => script("Apply")}>⤓ Apply script ({toApply})</button>
-          <button className="btn" disabled={!toUndo} onClick={() => script("Undo")}>⤓ Undo script ({toUndo})</button>
-          <button className="btn" disabled={!verifiedN && !toApply} onClick={() => script("Verify")}>⤓ Verify script</button>
+          <button className="btn btn-primary" disabled={!toApply} onClick={() => script("Apply")}>⤓ Apply now ({toApply})</button>
+          <button className="btn" disabled={!toUndo} onClick={() => script("Undo")}>⤓ Undo now ({toUndo})</button>
+          <button className="btn" disabled={!verifiedN && !toApply} onClick={() => script("Verify")}>⤓ Verify now</button>
         </div>
       </Card>
 
