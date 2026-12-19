@@ -76,18 +76,19 @@ export default function Optimizations() {
 
   async function script(action: "Apply" | "Undo" | "Verify") {
     const adminNeeded = items.filter((i) => (action === "Apply" ? i.status === "pending-apply" : action === "Undo" ? i.status === "pending-undo" : ["applied", "failed", "pending-apply"].includes(i.status)) && i.admin).length;
+    setBusy(true);
     try {
       if (window.nexus?.runTweaks) {
         const result = await window.nexus.runTweaks(action);
         await load();
-        const failures = (result.stdout.match(/\\[FAIL\\]/g) || []).length;
+        const failures = (result.stdout.match(/\[FAIL\]/g) || []).length;
         const summary = `${result.action}: ${result.count} item(s), ${result.count - failures} without reported failures${result.adminRequired ? " (Administrator approved)" : ""}.`;
         toast(result.exitCode === 0 && failures === 0 ? "success" : "error", `${summary} ${result.stdout.slice(-900)} ${result.stderr.slice(-400)}`);
       } else {
         const r = await downloadScript({ kind: "tweaks", action });
         toast("success", `${r.filename} downloaded (${r.count} item${r.count === 1 ? "" : "s"}). Run it in PowerShell${adminNeeded ? " as Administrator (required for " + adminNeeded + " of them)" : ""}. Right-click → Run with PowerShell, or: powershell -ExecutionPolicy Bypass -File .\\${r.filename}`);
       }
-    } catch (e) { toast("error", (e as Error).message); }
+    } catch (e) { toast("error", (e as Error).message); } finally { setBusy(false); }
   }
 
   const toggle = (id: string) => setSel((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
