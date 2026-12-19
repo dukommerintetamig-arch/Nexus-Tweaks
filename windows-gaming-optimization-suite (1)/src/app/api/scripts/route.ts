@@ -33,7 +33,7 @@ export async function POST(req: Request) {
       if (!ids.length) return err(new Error(action === "Apply" ? "Nothing is queued. Select optimizations and click Apply first." : action === "Undo" ? "Nothing is queued to undo." : "Nothing to verify yet."), 400);
       const s = tweaksScript(ids, action, server);
       await logHistory("script", `${action} script generated`, `${s.count} optimization(s)`);
-      return Response.json({ filename: `nexus-${action.toLowerCase()}.ps1`, text: s.text, count: s.count });
+      return Response.json({ filename: `nexus-${action.toLowerCase()}.ps1`, text: s.text, count: s.count, adminRequired: ids.some((id) => TWEAK_MAP[id].admin) });
     }
 
     if (kind === "inventory") return Response.json({ filename: "nexus-inventory.ps1", text: inventoryScript(server) });
